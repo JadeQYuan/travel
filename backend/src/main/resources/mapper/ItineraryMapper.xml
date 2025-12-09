@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.mapper.ItineraryMapper">
+
+    <resultMap id="ItineraryDetailResultMap" type="com.travel.entity.ItineraryDetail">
+        <id property="id" column="detail_id"/>
+        <result property="itineraryId" column="detail_itinerary_id"/>
+        <result property="travelDate" column="detail_travel_date"/>
+        <result property="itineraryInfo" column="detail_itinerary_info"/>
+        <result property="accommodationArea" column="detail_accommodation_area"/>
+        <result property="vouchers" column="detail_vouchers"/>
+        <result property="remarks" column="detail_remarks"/>
+    </resultMap>
+
+    <resultMap id="ItineraryResultMap" type="com.travel.entity.Itinerary">
+        <id property="id" column="id"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="travelPersonCount" column="travel_person_count"/>
+        <result property="travelDate" column="travel_date"/>
+        <result property="importantNotes" column="important_notes"/>
+        <result property="code" column="code"/>
+        <collection property="details" ofType="com.travel.entity.ItineraryDetail" resultMap="ItineraryDetailResultMap"/>
+    </resultMap>
+
+    <sql id="Itinerary_Columns">
+        i.id,
+        i.customer_name,
+        i.contact_phone,
+        i.travel_person_count,
+        i.travel_date,
+        i.important_notes,
+        i.code,
+        d.id              AS detail_id,
+        d.itinerary_id    AS detail_itinerary_id,
+        d.travel_date     AS detail_travel_date,
+        d.itinerary_info  AS detail_itinerary_info,
+        d.accommodation_area AS detail_accommodation_area,
+        d.vouchers    AS detail_vouchers,
+        d.remarks         AS detail_remarks
+    </sql>
+
+    <select id="findAllWithDetails" resultMap="ItineraryResultMap">
+        SELECT <include refid="Itinerary_Columns"/>
+        FROM itineraries i
+                 LEFT JOIN itinerary_details d ON d.itinerary_id = i.id
+        ORDER BY i.id DESC, d.id ASC
+    </select>
+
+    <select id="findByIdWithDetails" parameterType="long" resultMap="ItineraryResultMap">
+        SELECT <include refid="Itinerary_Columns"/>
+        FROM itineraries i
+        LEFT JOIN itinerary_details d ON d.itinerary_id = i.id
+        WHERE i.id = #{id}
+        ORDER BY d.id ASC
+    </select>
+
+    <select id="findByCodeWithDetails" parameterType="string" resultMap="ItineraryResultMap">
+        SELECT <include refid="Itinerary_Columns"/>
+        FROM itineraries i
+        LEFT JOIN itinerary_details d ON d.itinerary_id = i.id
+        WHERE i.code = #{code}
+        ORDER BY d.id ASC
+    </select>
+
+    <insert id="insertItinerary" parameterType="com.travel.entity.Itinerary">
+        INSERT INTO itineraries (customer_name, contact_phone, travel_person_count, travel_date, important_notes, code)
+        VALUES (#{customerName}, #{contactPhone}, #{travelPersonCount}, #{travelDate}, #{importantNotes}, #{code})
+        <selectKey resultType="java.lang.Long" order="AFTER" keyProperty="id">
+            SELECT seq FROM sqlite_sequence WHERE name = 'itineraries'
+        </selectKey>
+    </insert>
+
+    <update id="updateItinerary" parameterType="com.travel.entity.Itinerary">
+        UPDATE itineraries
+        SET customer_name = #{customerName},
+            contact_phone = #{contactPhone},
+            travel_person_count = #{travelPersonCount},
+            travel_date = #{travelDate},
+            important_notes = #{importantNotes},
+            code = #{code}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteItinerary" parameterType="long">
+        DELETE FROM itineraries WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteDetailsByItineraryId" parameterType="long">
+        DELETE FROM itinerary_details WHERE itinerary_id = #{itineraryId}
+    </delete>
+
+    <insert id="insertDetail" parameterType="com.travel.entity.ItineraryDetail">
+        INSERT INTO itinerary_details
+            (itinerary_id, travel_date, itinerary_info, accommodation_area, vouchers, remarks)
+        VALUES
+            (#{itineraryId}, #{travelDate}, #{itineraryInfo}, #{accommodationArea}, #{vouchers}, #{remarks})
+    </insert>
+
+</mapper>
+
