@@ -14,21 +14,21 @@
       <div v-if="!isMobile" class="table-responsive">
         <el-table :data="itineraries" style="width: 100%" v-loading="loading" border>
           <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column prop="customerName" label="客户姓名" width="120" align="center" />
+          <el-table-column prop="customerName" label="客户姓名" width="240" align="center" />
           <el-table-column prop="contactPhone" label="联系电话" width="140" align="center" />
           <el-table-column prop="travelPersonCount" label="出行人数" width="100" align="center">
             <template #default="scope">
               {{ scope.row.travelPersonCount }} 人
             </template>
           </el-table-column>
-          <el-table-column prop="travelDate" label="出行日期" width="120" align="center" />
+          <el-table-column prop="travelDate" label="出行日期" width="100" align="center" />
           <el-table-column prop="importantNotes" label="重要提示" min-width="200" show-overflow-tooltip />
-          <el-table-column label="行程明细" width="120" align="center">
+          <el-table-column label="行程明细" width="100" align="center">
             <template #default="scope">
               <el-tag type="info">{{ scope.row.details ? scope.row.details.length : 0 }} 条</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="320" fixed="right" align="center">
+          <el-table-column label="操作" width="260" fixed="right" align="center">
             <template #default="scope">
               <el-button size="small" type="primary" @click="handleView(scope.row)">查看</el-button>
               <el-button size="small" type="warning" @click="handleEdit(scope.row)">编辑</el-button>
@@ -68,7 +68,9 @@
       width="900px"
       :close-on-click-modal="false"
     >
-      <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
+      <div style="max-height: 70vh; overflow-y: auto;">
+      <el-scrollbar>
+        <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="客户姓名" prop="customerName">
@@ -220,6 +222,9 @@
           </div>
         </el-form-item>
       </el-form>
+      </el-scrollbar>
+      </div>
+      
       
       <template #footer>
         <span class="dialog-footer">
@@ -312,7 +317,9 @@ const rules = {
   customerName: [
     { required: true, message: '请输入客户姓名', trigger: 'blur' }
   ],
-  contactPhone: [],
+  contactPhone: [
+    { required: true, message: '请输入联系电话', trigger: 'blur' }
+  ],
   travelPersonCount: [
     { required: true, message: '请输入出行人数', trigger: 'blur' },
     { type: 'number', min: 1, message: '出行人数必须大于0', trigger: 'blur' }
@@ -543,7 +550,8 @@ onMounted(() => {
 
 <style scoped>
 .itinerary-list {
-  max-width: 1400px;
+  width: 1800px;
+  min-width: 900px;
   margin: 0 auto;
 }
 
@@ -597,7 +605,8 @@ onMounted(() => {
 
 .table-responsive {
   width: 100%;
-  overflow-x: auto;
+  max-height: 75vh;
+  overflow: auto;
 }
 
 .mobile-cards {
