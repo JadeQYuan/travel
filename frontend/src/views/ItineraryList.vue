@@ -12,7 +12,7 @@
       </template>
 
       <div v-if="!isMobile" class="table-responsive">
-        <el-table :data="itineraries" style="width: 100%" v-loading="loading" border>
+        <el-table :data="itineraries" style="width: 100%" v-loading="loading" border tooltip-effect="dark tips">
           <el-table-column type="index" label="序号" width="60" align="center" />
           <el-table-column prop="customerName" label="客户姓名" width="240" align="center" />
           <el-table-column prop="contactPhone" label="联系电话" width="140" align="center" />
@@ -22,15 +22,14 @@
             </template>
           </el-table-column>
           <el-table-column prop="travelDate" label="出行日期" width="100" align="center" />
-          <el-table-column prop="importantNotes" label="重要提示" min-width="200" show-overflow-tooltip />
+          <el-table-column prop="importantNotes" label="重要提示" min-width="200" class="notes" show-overflow-tooltip />
           <el-table-column label="行程明细" width="100" align="center">
             <template #default="scope">
               <el-tag type="info">{{ scope.row.details ? scope.row.details.length : 0 }} 条</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="260" fixed="right" align="center">
+          <el-table-column label="操作" width="220" fixed="right" align="center">
             <template #default="scope">
-              <el-button size="small" type="primary" @click="handleView(scope.row)">查看</el-button>
               <el-button size="small" type="warning" @click="handleEdit(scope.row)">编辑</el-button>
               <el-button size="small" type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
               <el-button size="small" @click="handleShare(scope.row)">分享</el-button>
@@ -52,7 +51,6 @@
             <div class="mobile-field"><span class="label">重要提示：</span><span class="value">{{ item.importantNotes || '无' }}</span></div>
           </div>
           <div class="mobile-card__actions">
-            <el-button size="small" type="primary" @click="handleView(item)">查看</el-button>
             <el-button size="small" type="warning" @click="handleEdit(item)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(item.id)">删除</el-button>
             <el-button size="small" @click="handleShare(item)">分享</el-button>
@@ -234,53 +232,7 @@
       </template>
     </el-dialog>
 
-    <!-- 查看详情对话框 -->
-    <el-dialog
-      v-model="viewDialogVisible"
-      title="行程记录详情"
-      width="900px"
-    >
-      <div v-if="viewData" class="view-container">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="客户姓名">{{ viewData.customerName }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ viewData.contactPhone }}</el-descriptions-item>
-          <el-descriptions-item label="出行人数">{{ viewData.travelPersonCount }} 人</el-descriptions-item>
-          <el-descriptions-item label="出行日期">{{ viewData.travelDate }}</el-descriptions-item>
-          <el-descriptions-item label="重要提示" :span="2">
-            {{ viewData.importantNotes || '无' }}
-          </el-descriptions-item>
-        </el-descriptions>
-        
-        <el-divider>行程明细</el-divider>
-        
-        <div
-          v-for="(detail, index) in viewData.details"
-          :key="index"
-          class="view-detail-item"
-        >
-          <el-card shadow="hover">
-            <el-descriptions :column="1" border>
-              <el-descriptions-item label="出行日期">{{ detail.travelDate }}</el-descriptions-item>
-              <el-descriptions-item label="行程详情">{{ detail.itineraryInfo || '无' }}</el-descriptions-item>
-              <el-descriptions-item label="住宿区域">{{ detail.accommodationArea || '无' }}</el-descriptions-item>
-              <el-descriptions-item label="备注">{{ detail.remarks || '无' }}</el-descriptions-item>
-              <el-descriptions-item label="相关凭证" v-if="detail.vouchers && detail.vouchers.length > 0">
-                <div class="voucher-images">
-                  <el-image
-                    v-for="(url, idx) in detail.vouchers"
-                    :key="idx"
-                    :src="getFullImageUrl(url)"
-                    :preview-src-list="detail.vouchers.map(u => getFullImageUrl(u))"
-                    fit="cover"
-                    style="width: 100px; height: 100px; margin-right: 10px; margin-bottom: 10px;"
-                  />
-                </div>
-              </el-descriptions-item>
-            </el-descriptions>
-          </el-card>
-        </div>
-      </div>
-    </el-dialog>
+
   </div>
 </template>
 
@@ -295,11 +247,9 @@ const loading = ref(false)
 const submitting = ref(false)
 const itineraries = ref([])
 const dialogVisible = ref(false)
-const viewDialogVisible = ref(false)
 const dialogTitle = ref('新增行程记录')
 const formRef = ref(null)
 const currentId = ref(null)
-const viewData = ref(null)
 const router = useRouter()
 const isMobile = ref(false)
 
@@ -376,15 +326,7 @@ const handleEdit = async (row) => {
   }
 }
 
-const handleView = async (row) => {
-  try {
-    const data = await itineraryApi.getItineraryById(row.id)
-    viewData.value = data
-    viewDialogVisible.value = true
-  } catch (error) {
-    ElMessage.error('加载数据失败: ' + error.message)
-  }
-}
+
 
 const handleSubmit = async () => {
   if (!formRef.value) return
@@ -548,6 +490,12 @@ onMounted(() => {
 })
 </script>
 
+<style>
+  .tips {
+    max-width: 600px;
+  }
+</style>
+
 <style scoped>
 .itinerary-list {
   width: 1800px;
@@ -699,4 +647,3 @@ onMounted(() => {
   }
 }
 </style>
-

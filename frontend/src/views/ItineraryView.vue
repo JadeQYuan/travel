@@ -7,15 +7,28 @@
         </div>
       </div>
 
-      <el-descriptions :column="1" border>
-        <el-descriptions-item label="客户姓名">{{ data.customerName }}</el-descriptions-item>
-        <el-descriptions-item label="联系电话">{{ data.contactPhone || '无' }}</el-descriptions-item>
-        <el-descriptions-item label="出行人数">{{ data.travelPersonCount }} 人</el-descriptions-item>
-        <el-descriptions-item label="出行日期">{{ data.travelDate }}</el-descriptions-item>
-        <el-descriptions-item label="重要提示" :span="2">
-          {{ data.importantNotes || '-' }}
-        </el-descriptions-item>
-      </el-descriptions>
+      <div class="custom-info-table">
+        <div class="info-row">
+          <div class="info-label">客户姓名</div>
+          <div class="info-content">{{ data.customerName }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">联系电话</div>
+          <div class="info-content">{{ data.contactPhone || '无' }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">出行人数</div>
+          <div class="info-content">{{ data.travelPersonCount }} 人</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">出行日期</div>
+          <div class="info-content">{{ data.travelDate }}</div>
+        </div>
+        <div class="info-row full-width">
+          <div class="info-label">重要提示</div>
+          <div class="info-content">{{ data.importantNotes || '-' }}</div>
+        </div>
+      </div>
 
       <el-divider content-position="left">行程明细</el-divider>
 
@@ -27,24 +40,39 @@
           shadow="hover"
         >
           <span class="detail-title">行程 {{ idx + 1 }}</span>
-          <el-descriptions :column="1" :label-width="80" border>
-            <el-descriptions-item label="出行日期">{{ detail.travelDate }}</el-descriptions-item>
-            <el-descriptions-item label="行程详情">{{ detail.itineraryInfo || '无' }}</el-descriptions-item>
-            <el-descriptions-item label="住宿区域">{{ detail.accommodationArea || '无' }}</el-descriptions-item>
-            <el-descriptions-item label="备注">{{ detail.remarks || '无' }}</el-descriptions-item>
-            <el-descriptions-item label="相关凭证" v-if="detail.vouchers && detail.vouchers.length > 0">
-              <div class="voucher-images">
-                <el-image
-                  v-for="(url, j) in detail.vouchers"
-                  :key="j"
-                  :src="getFullImageUrl(detail.vouchers[j])"
-                  :preview-src-list="[getFullImageUrl(detail.vouchers[j])]"
-                  fit="cover"
-                  style="width: 120px; height: 120px; margin-right: 10px; margin-bottom: 10px;"
-                />
+          <div class="custom-info-table">
+            <div class="info-row">
+              <div class="info-label">出行日期</div>
+              <div class="info-content">{{ detail.travelDate }}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">行程详情</div>
+              <div class="info-content">{{ detail.itineraryInfo || '无' }}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">住宿区域</div>
+              <div class="info-content">{{ detail.accommodationArea || '无' }}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">备注</div>
+              <div class="info-content">{{ detail.remarks || '无' }}</div>
+            </div>
+            <div class="info-row" v-if="detail.vouchers && detail.vouchers.length > 0">
+              <div class="info-label">相关凭证</div>
+              <div class="info-content">
+                <div class="voucher-images">
+                  <el-image
+                    v-for="(url, j) in detail.vouchers"
+                    :key="j"
+                    :src="getFullImageUrl(detail.vouchers[j])"
+                    :preview-src-list="[getFullImageUrl(detail.vouchers[j])]"
+                    fit="cover"
+                    style="width: 120px; height: 120px; margin-right: 10px; margin-bottom: 10px;"
+                  />
+                </div>
               </div>
-            </el-descriptions-item>
-          </el-descriptions>
+            </div>
+          </div>
         </el-card>
       </div>
       <div v-else class="empty">暂无行程明细</div>
@@ -130,6 +158,74 @@ onMounted(() => {
   padding: 10px 0;
 }
 
+/* 自定义信息表格样式 */
+.custom-info-table {
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  width: 100%;
+  display: block;
+}
+
+.info-row {
+  display: flex;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  width: 120px;
+  padding: 12px 16px;
+  background-color: #fafafa;
+  border-right: 1px solid #ebeef5;
+  text-align: right;
+  font-weight: 500;
+  color: #303133;
+  white-space: nowrap;
+}
+
+.info-content {
+  flex: 1;
+  width: 100%;
+  padding: 12px 16px;
+  color: #606266;
+  word-break: break-word;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  hyphens: auto;
+}
+
+/* 特别针对重要提示内容的换行设置 */
+.info-row.full-width .info-content {
+  border-left: none;
+  width: 100%;
+  min-height: 20px;
+  display: block;
+  overflow: visible;
+  white-space: pre-wrap;
+  hyphens: auto;
+}
+
+.info-row.full-width {
+  flex-direction: column;
+}
+
+.info-row.full-width .info-label {
+  width: 100%;
+  border-right: none;
+  border-bottom: 1px solid #ebeef5;
+  text-align: left;
+}
+
+.info-row.full-width .info-content {
+  border-left: none;
+}
+
 @media (max-width: 768px) {
   .share-page {
     padding: 12px 10px;
@@ -149,4 +245,3 @@ onMounted(() => {
   }
 }
 </style>
-
