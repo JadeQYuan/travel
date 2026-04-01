@@ -12,6 +12,10 @@ public interface ItineraryMapper {
 
     List<Itinerary> findAllWithDetails();
 
+    List<Itinerary> findWithDetailsByPage(@Param("offset") int offset, @Param("limit") int limit);
+
+    long countAll();
+
     Itinerary findByIdWithDetails(@Param("id") Long id);
 
     Itinerary findByCodeWithDetails(@Param("code") String code);

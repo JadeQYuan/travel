@@ -37,6 +37,13 @@ export const itineraryApi = {
   getAllItineraries() {
     return api.get('/v1/itineraries')
   },
+
+  // 分页获取行程记录
+  getItinerariesByPage(page, size) {
+    return api.get('/v1/itineraries/page', {
+      params: { page, size }
+    })
+  },
   
   // 根据ID获取行程记录
   getItineraryById(id) {

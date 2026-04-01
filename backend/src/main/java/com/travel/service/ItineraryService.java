@@ -4,9 +4,11 @@ import cn.hutool.core.io.FileUtil;
 import com.travel.config.AppConfig;
 import com.travel.dto.ItineraryDTO;
 import com.travel.dto.ItineraryDetailDTO;
+import com.travel.dto.PageResult;
 import com.travel.entity.Itinerary;
 import com.travel.entity.ItineraryDetail;
 import com.travel.mapper.ItineraryMapper;
+import com.travel.util.PageUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
@@ -40,6 +42,17 @@ public class ItineraryService {
         return itineraryMapper.findAllWithDetails().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+    }
+
+    public PageResult<ItineraryDTO> getItinerariesByPage(int page, int size) {
+        int offset = PageUtil.calculateOffset(page, size);
+        return PageUtil.createPageResult(
+                () -> itineraryMapper.findWithDetailsByPage(offset, size),
+                () -> itineraryMapper.countAll(),
+                this::convertToDTO,
+                page,
+                size
+        );
     }
     
     public ItineraryDTO getItineraryById(Long id) {

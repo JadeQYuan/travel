@@ -1,6 +1,7 @@
 package com.travel.controller.v1;
 
 import com.travel.dto.ItineraryDTO;
+import com.travel.dto.PageResult;
 import com.travel.service.ItineraryService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -21,6 +22,13 @@ public class ItineraryController {
     @GetMapping
     public List<ItineraryDTO> getAllItineraries() {
         return itineraryService.getAllItineraries();
+    }
+
+    @GetMapping("/page")
+    public PageResult<ItineraryDTO> getItinerariesByPage(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return itineraryService.getItinerariesByPage(page, size);
     }
     
     @GetMapping("/{id}")

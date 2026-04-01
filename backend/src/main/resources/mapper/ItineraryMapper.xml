@@ -48,6 +48,21 @@
         ORDER BY i.id DESC, d.id ASC
     </select>
 
+    <select id="findWithDetailsByPage" resultMap="ItineraryResultMap">
+        SELECT <include refid="Itinerary_Columns"/>
+        FROM (
+            SELECT * FROM itineraries
+            ORDER BY id DESC
+            LIMIT #{limit} OFFSET #{offset}
+        ) i
+        LEFT JOIN itinerary_details d ON d.itinerary_id = i.id
+        ORDER BY i.id DESC, d.id ASC
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM itineraries
+    </select>
+
     <select id="findByIdWithDetails" parameterType="long" resultMap="ItineraryResultMap">
         SELECT <include refid="Itinerary_Columns"/>
         FROM itineraries i
