@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.mapper.TravelContractMapper">
+
+    <resultMap id="TravelContractDetailResultMap" type="com.travel.entity.TravelContractDetail">
+        <id property="id" column="detail_id"/>
+        <result property="contractId" column="detail_contract_id"/>
+        <result property="travelDate" column="detail_travel_date"/>
+        <result property="itineraryInfo" column="detail_itinerary_info"/>
+        <result property="accommodationArea" column="detail_accommodation_area"/>
+    </resultMap>
+
+    <resultMap id="TravelContractResultMap" type="com.travel.entity.TravelContract">
+        <id property="id" column="id"/>
+        <result property="reservedPhone" column="reserved_phone"/>
+        <result property="partyARepresentative" column="party_a_representative"/>
+        <result property="travelPersonCount" column="travel_person_count"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="email" column="email"/>
+        <result property="travelDate" column="travel_date"/>
+        <result property="travelDays" column="travel_days"/>
+        <result property="partyB" column="party_b"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="amountInWords" column="amount_in_words"/>
+        <result property="receivedAmount" column="received_amount"/>
+        <result property="unpaidAmount" column="unpaid_amount"/>
+        <result property="costIncluded" column="cost_included"/>
+        <result property="costExcluded" column="cost_excluded"/>
+        <result property="travelNotes" column="travel_notes"/>
+        <result property="cancellationPolicy" column="cancellation_policy"/>
+        <result property="code" column="code"/>
+        <result property="signature" column="signature"/>
+        <result property="passportImage" column="passport_image"/>
+        <result property="createdAt" column="created_at"/>
+        <collection property="details" ofType="com.travel.entity.TravelContractDetail" resultMap="TravelContractDetailResultMap"/>
+    </resultMap>
+
+    <sql id="TravelContract_Columns">
+        tc.id,
+        tc.reserved_phone,
+        tc.party_a_representative,
+        tc.travel_person_count,
+        tc.contact_phone,
+        tc.email,
+        tc.travel_date,
+        tc.travel_days,
+        tc.party_b,
+        tc.total_amount,
+        tc.amount_in_words,
+        tc.received_amount,
+        tc.unpaid_amount,
+        tc.cost_included,
+        tc.cost_excluded,
+        tc.travel_notes,
+        tc.cancellation_policy,
+        tc.code,
+        tc.signature,
+        tc.passport_image,
+        tc.created_at,
+        tcd.id AS detail_id,
+        tcd.contract_id AS detail_contract_id,
+        tcd.travel_date AS detail_travel_date,
+        tcd.itinerary_info AS detail_itinerary_info,
+        tcd.accommodation_area AS detail_accommodation_area
+    </sql>
+
+    <select id="findAllWithDetails" resultMap="TravelContractResultMap">
+        SELECT <include refid="TravelContract_Columns"/>
+        FROM travel_contracts tc
+                 LEFT JOIN travel_contract_details tcd ON tcd.contract_id = tc.id
+        ORDER BY tc.id DESC, tcd.id ASC
+    </select>
+
+    <select id="findWithDetailsByPage" resultMap="TravelContractResultMap">
+        SELECT <include refid="TravelContract_Columns"/>
+        FROM (
+            SELECT * FROM travel_contracts
+            ORDER BY id DESC
+            LIMIT #{limit} OFFSET #{offset}
+        ) tc
+        LEFT JOIN travel_contract_details tcd ON tcd.contract_id = tc.id
+        ORDER BY tc.id DESC, tcd.id ASC
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM travel_contracts
+    </select>
+
+    <select id="findByIdWithDetails" parameterType="long" resultMap="TravelContractResultMap">
+        SELECT <include refid="TravelContract_Columns"/>
+        FROM travel_contracts tc
+        LEFT JOIN travel_contract_details tcd ON tcd.contract_id = tc.id
+        WHERE tc.id = #{id}
+        ORDER BY tcd.id ASC
+    </select>
+
+    <select id="findByCodeWithDetails" parameterType="string" resultMap="TravelContractResultMap">
+        SELECT <include refid="TravelContract_Columns"/>
+        FROM travel_contracts tc
+        LEFT JOIN travel_contract_details tcd ON tcd.contract_id = tc.id
+        WHERE tc.code = #{code}
+        ORDER BY tcd.id ASC
+    </select>
+
+    <insert id="insertTravelContract" parameterType="com.travel.entity.TravelContract">
+        INSERT INTO travel_contracts (reserved_phone, party_a_representative, travel_person_count, contact_phone, email, travel_date, travel_days, party_b, total_amount, amount_in_words, received_amount, unpaid_amount, cost_included, cost_excluded, travel_notes, cancellation_policy, code)
+        VALUES (#{reservedPhone}, #{partyARepresentative}, #{travelPersonCount}, #{contactPhone}, #{email}, #{travelDate}, #{travelDays}, #{partyB}, #{totalAmount}, #{amountInWords}, #{receivedAmount}, #{unpaidAmount}, #{costIncluded}, #{costExcluded}, #{travelNotes}, #{cancellationPolicy}, #{code})
+        <selectKey resultType="java.lang.Long" order="AFTER" keyProperty="id">
+            SELECT seq FROM sqlite_sequence WHERE name = 'travel_contracts'
+        </selectKey>
+    </insert>
+
+    <update id="updateTravelContract" parameterType="com.travel.entity.TravelContract">
+        UPDATE travel_contracts
+        SET reserved_phone = #{reservedPhone},
+            party_a_representative = #{partyARepresentative},
+            travel_person_count = #{travelPersonCount},
+            contact_phone = #{contactPhone},
+            email = #{email},
+            travel_date = #{travelDate},
+            travel_days = #{travelDays},
+            party_b = #{partyB},
+            total_amount = #{totalAmount},
+            amount_in_words = #{amountInWords},
+            received_amount = #{receivedAmount},
+            unpaid_amount = #{unpaidAmount},
+            cost_included = #{costIncluded},
+            cost_excluded = #{costExcluded},
+            travel_notes = #{travelNotes},
+            cancellation_policy = #{cancellationPolicy},
+            signature = #{signature},
+            passport_image = #{passportImage}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteTravelContract" parameterType="long">
+        DELETE FROM travel_contracts WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteDetailsByContractId" parameterType="long">
+        DELETE FROM travel_contract_details WHERE contract_id = #{contractId}
+    </delete>
+
+    <insert id="insertDetail" parameterType="com.travel.entity.TravelContractDetail">
+        INSERT INTO travel_contract_details
+            (contract_id, travel_date, itinerary_info, accommodation_area)
+        VALUES
+            (#{contractId}, #{travelDate}, #{itineraryInfo}, #{accommodationArea})
+    </insert>
+
+</mapper>

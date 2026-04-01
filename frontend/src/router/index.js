@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Layout from '../views/Layout.vue'
 import ItineraryList from '../views/ItineraryList.vue'
 import ItineraryView from '../views/ItineraryView.vue'
+import ContractList from '../views/ContractList.vue'
+import ContractView from '../views/ContractView.vue'
 import Empty from '../views/Empty.vue'
 
 const routes = [
@@ -21,6 +23,11 @@ const routes = [
         name: 'ItineraryList',
         component: ItineraryList,
       },
+      {
+        path: 'contracts',
+        name: 'ContractList',
+        component: ContractList,
+      },
     ],
   },
   {
@@ -28,7 +35,11 @@ const routes = [
     name: 'ItineraryView',
     component: ItineraryView,
   },
-  // 404路由
+  {
+    path: '/t/c/:code',
+    name: 'ContractView',
+    component: ContractView,
+  },
   {
     path: '/:pathMatch(.*)*',
     redirect: '/'
@@ -40,16 +51,12 @@ const router = createRouter({
   routes
 })
 
-// 路由守卫
 router.beforeEach((to, from, next) => {
-  // 检查页面是否需要认证
   if (to.meta.requiresAuth) {
-    // 检查是否有token
     const token = localStorage.getItem('token')
     if (token) {
       next()
     } else {
-      // 没有token，重定向到登录页面
       next('/login')
     }
   } else {
@@ -58,4 +65,3 @@ router.beforeEach((to, from, next) => {
 })
 
 export default router
-

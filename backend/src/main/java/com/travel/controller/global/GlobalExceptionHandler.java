@@ -17,16 +17,10 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * 全局异常处理器
- */
 @Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * 处理自定义业务异常
-     */
     @ExceptionHandler(AppException.class)
     @ResponseBody
     public ResponseEntity<Object> handleAppException(AppException ex) {
@@ -45,9 +39,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
-    /**
-     * 处理参数验证异常
-     */
     @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
     @ResponseBody
     public ResponseEntity<Object> handleValidationException(Exception ex) {
@@ -66,9 +57,24 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
-    /**
-     * 处理系统异常
-     */
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseBody
+    public ResponseEntity<Object> handleRuntimeException(RuntimeException ex) {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = attributes.getRequest();
+        
+        log.error("运行时异常 - URI: {}, 错误信息: {}", request.getRequestURI(), ex.getMessage());
+        
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now().toString());
+        body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        body.put("error", "运行时异常");
+        body.put("message", ex.getMessage());
+        body.put("path", request.getRequestURI());
+
+        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseBody
     public ResponseEntity<Object> handleException(Exception ex) {

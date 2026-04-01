@@ -36,6 +36,18 @@
             </template>
           </el-table-column>
         </el-table>
+
+        <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
 
       <div v-else class="mobile-cards">
@@ -253,6 +265,10 @@ const currentId = ref(null)
 const router = useRouter()
 const isMobile = ref(false)
 
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+
 
 const form = ref({
   customerName: '',
@@ -282,13 +298,25 @@ const rules = {
 const loadItineraries = async () => {
   loading.value = true
   try {
-    const data = await itineraryApi.getAllItineraries()
-    itineraries.value = data
+    const data = await itineraryApi.getItinerariesByPage(currentPage.value, pageSize.value)
+    itineraries.value = data.records
+    total.value = data.total
   } catch (error) {
     ElMessage.error('加载行程记录列表失败: ' + error.message)
   } finally {
     loading.value = false
   }
+}
+
+const handleSizeChange = (val) => {
+  pageSize.value = val
+  currentPage.value = 1
+  loadItineraries()
+}
+
+const handleCurrentChange = (val) => {
+  currentPage.value = val
+  loadItineraries()
 }
 
 const handleAdd = () => {
@@ -363,6 +391,10 @@ const handleDelete = async (id) => {
     
     await itineraryApi.deleteItinerary(id)
     ElMessage.success('删除成功')
+    
+    if (itineraries.value.length === 1 && currentPage.value > 1) {
+      currentPage.value--
+    }
     loadItineraries()
   } catch (error) {
     if (error !== 'cancel') {
@@ -449,17 +481,10 @@ const handleUploadSuccess = (response, detailIndex, file) => {
 const handleRemoveFile = (file, detailIndex) => {
   const urls = form.value.details[detailIndex].vouchers || []
   // 从file.url中提取相对路径，匹配vouchers中的URL
-  let urlToRemove = file.url
-  // 移除/api前缀以便匹配
-  if (urlToRemove && urlToRemove.startsWith('/api')) {
-    urlToRemove = urlToRemove.replace('/api', '')
-  }
+  let urlToRemove = file.name
   // 查找匹配的URL（支持带/api和不带/api的格式）
   const index = urls.findIndex(url => {
     let cleanUrl = url
-    if (url && url.startsWith('/api')) {
-      cleanUrl = url.replace('/api', '')
-    }
     return cleanUrl === urlToRemove || url === urlToRemove || url === file.url
   })
   if (index > -1) {
@@ -471,7 +496,7 @@ const getFileList = (urls) => {
   if (!urls || urls.length === 0) return []
   return urls.map(url => ({
     url: getFullImageUrl(url),
-    name: url.split('/').pop()
+    name: url
   }))
 }
 
@@ -555,6 +580,14 @@ onMounted(() => {
   width: 100%;
   max-height: 75vh;
   overflow: auto;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ebeef5;
 }
 
 .mobile-cards {
